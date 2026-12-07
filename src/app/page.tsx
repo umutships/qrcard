@@ -32,6 +32,8 @@ const INPUT_CLASS =
 const SECONDARY_BUTTON_CLASS =
   'cursor-pointer rounded-md border border-slate-600 px-3 py-2 text-xs font-medium text-slate-200 outline-none ring-primary-400/60 transition hover:bg-slate-800 focus-within:ring-2 focus:ring-2'
 
+const POPULAR_PLATFORM_IDS = ['website', 'linkedin', 'github', 'instagram', 'x', 'whatsapp', 'youtube']
+
 const TEXT_FIELDS: TextField[] = [
   { name: 'firstName', label: 'Ad', type: 'text', autoComplete: 'given-name', placeholder: 'Umut' },
   { name: 'lastName', label: 'Soyad', type: 'text', autoComplete: 'family-name', placeholder: 'Yılmaz' },
@@ -42,7 +44,6 @@ const TEXT_FIELDS: TextField[] = [
 
 const HomePage = () => {
   const [formValues, setFormValues] = useState<VCardFormValues>(initialFormValues)
-  const [selectedPlatformId, setSelectedPlatformId] = useState(SOCIAL_PLATFORMS[0].id)
   const [hasQrError, setHasQrError] = useState(false)
   const [logoDataUrl, setLogoDataUrl] = useState<string | null>('/qrcard-logo.png')
   const qrWithLogoRef = useRef<QRWithLogoRef>(null)
@@ -51,10 +52,10 @@ const HomePage = () => {
     setFormValues((prev) => ({ ...prev, [fieldName]: fieldValue }))
   }
 
-  const handleAddSocialLink = () => {
+  const handleAddSocialLink = (platformId: string) => {
     const newEntry: SocialLinkEntry = {
-      id: `${selectedPlatformId}-${Date.now()}`,
-      platformId: selectedPlatformId,
+      id: `${platformId}-${Date.now()}`,
+      platformId,
       url: ''
     }
     setFormValues((prev) => ({
@@ -200,38 +201,33 @@ const HomePage = () => {
               </div>
 
               <div className="flex flex-col gap-2">
-                <label
-                  htmlFor="socialPlatform"
-                  className="text-xs font-medium text-slate-300"
-                >
-                  Sosyal Medya & Bağlantılar
-                </label>
-                <div className="flex gap-2">
+                <p className="text-xs font-medium text-slate-300">Sosyal Medya & Bağlantılar</p>
+                <div className="flex flex-wrap gap-2">
+                  {SOCIAL_PLATFORMS.filter(({ id }) => POPULAR_PLATFORM_IDS.includes(id)).map(({ id, label }) => (
+                    <button
+                      key={id}
+                      type="button"
+                      className="cursor-pointer rounded-full border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 outline-none ring-primary-500/60 transition hover:border-primary-500 focus:ring-2"
+                      onClick={() => handleAddSocialLink(id)}
+                    >
+                      + {label}
+                    </button>
+                  ))}
                   <select
-                    id="socialPlatform"
-                    name="socialPlatform"
-                    aria-label="Sosyal medya platformu seç"
-                    className={INPUT_CLASS}
-                    value={selectedPlatformId}
-                    onChange={(event: React.ChangeEvent<HTMLSelectElement>) =>
-                      setSelectedPlatformId(event.target.value)
-                    }
+                    aria-label="Diğer platformlardan ekle"
+                    className="cursor-pointer rounded-full border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 outline-none ring-primary-500/60 focus:ring-2"
+                    value=""
+                    onChange={(event) => handleAddSocialLink(event.target.value)}
                   >
-                    {SOCIAL_PLATFORMS.map((platform) => (
-                      <option key={platform.id} value={platform.id}>
-                        {platform.label}
+                    <option value="" disabled>
+                      Diğer…
+                    </option>
+                    {SOCIAL_PLATFORMS.filter(({ id }) => !POPULAR_PLATFORM_IDS.includes(id)).map(({ id, label }) => (
+                      <option key={id} value={id}>
+                        {label}
                       </option>
                     ))}
                   </select>
-                  <button
-                    type="button"
-                    aria-label="Sosyal medya linki ekle"
-                    tabIndex={0}
-                    className="flex h-10 w-10 shrink-0 cursor-pointer outline-none items-center justify-center rounded-md border border-primary-500/50 bg-primary-500/20 text-lg font-medium text-primary-300 transition hover:bg-primary-500/30 focus:ring-2 focus:ring-primary-400/60"
-                    onClick={handleAddSocialLink}
-                  >
-                    +
-                  </button>
                 </div>
                 <div className="flex flex-col gap-2 empty:hidden">
                   {formValues.socialLinks.map((entry) => {
