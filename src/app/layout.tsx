@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import React from 'react'
 import './globals.css'
+import { Analytics } from '@vercel/analytics/next'
 
 export const metadata: Metadata = {
   title: 'QR VCF Oluşturucu',
@@ -17,6 +18,7 @@ const RootLayout = ({ children }: RootLayoutProps) => {
     <html lang="tr">
       <body className="min-h-screen bg-slate-950 text-slate-50">
         {children}
+        <Analytics />
       </body>
     </html>
   )
