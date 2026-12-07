@@ -1,0 +1,90 @@
+export type PhoneCountryCode = {
+  code: string
+  label: string
+}
+
+export const PHONE_COUNTRY_CODES: PhoneCountryCode[] = [
+  { code: '+90', label: '🇹🇷 Türkiye (+90)' },
+  { code: '+1', label: '🇺🇸 ABD / Kanada (+1)' },
+  { code: '+44', label: '🇬🇧 Birleşik Krallık (+44)' },
+  { code: '+49', label: '🇩🇪 Almanya (+49)' },
+  { code: '+33', label: '🇫🇷 Fransa (+33)' },
+  { code: '+31', label: '🇳🇱 Hollanda (+31)' },
+  { code: '+32', label: '🇧🇪 Belçika (+32)' },
+  { code: '+41', label: '🇨🇭 İsviçre (+41)' },
+  { code: '+43', label: '🇦🇹 Avusturya (+43)' },
+  { code: '+34', label: '🇪🇸 İspanya (+34)' },
+  { code: '+39', label: '🇮🇹 İtalya (+39)' },
+  { code: '+46', label: '🇸🇪 İsveç (+46)' },
+  { code: '+47', label: '🇳🇴 Norveç (+47)' },
+  { code: '+45', label: '🇩🇰 Danimarka (+45)' },
+  { code: '+358', label: '🇫🇮 Finlandiya (+358)' },
+  { code: '+48', label: '🇵🇱 Polonya (+48)' },
+  { code: '+420', label: '🇨🇿 Çekya (+420)' },
+  { code: '+36', label: '🇭🇺 Macaristan (+36)' },
+  { code: '+30', label: '🇬🇷 Yunanistan (+30)' },
+  { code: '+7', label: '🇷🇺 Rusya (+7)' },
+  { code: '+380', label: '🇺🇦 Ukrayna (+380)' },
+  { code: '+971', label: '🇦🇪 BAE (+971)' },
+  { code: '+966', label: '🇸🇦 Suudi Arabistan (+966)' },
+  { code: '+20', label: '🇪🇬 Mısır (+20)' },
+  { code: '+212', label: '🇲🇦 Fas (+212)' },
+  { code: '+234', label: '🇳🇬 Nijerya (+234)' },
+  { code: '+27', label: '🇿🇦 Güney Afrika (+27)' },
+  { code: '+91', label: '🇮🇳 Hindistan (+91)' },
+  { code: '+86', label: '🇨🇳 Çin (+86)' },
+  { code: '+81', label: '🇯🇵 Japonya (+81)' },
+  { code: '+82', label: '🇰🇷 Güney Kore (+82)' },
+  { code: '+61', label: '🇦🇺 Avustralya (+61)' },
+  { code: '+64', label: '🇳🇿 Yeni Zelanda (+64)' },
+  { code: '+55', label: '🇧🇷 Brezilya (+55)' },
+  { code: '+52', label: '🇲🇽 Meksika (+52)' },
+  { code: '+54', label: '🇦🇷 Arjantin (+54)' }
+]
+
+export type SocialPlatform = {
+  id: string
+  label: string
+}
+
+export const SOCIAL_PLATFORMS: SocialPlatform[] = [
+  { id: 'website', label: '🌐 Website' },
+  { id: 'linkedin', label: 'LinkedIn' },
+  { id: 'github', label: 'GitHub' },
+  { id: 'x', label: 'X (Twitter)' },
+  { id: 'instagram', label: 'Instagram' },
+  { id: 'facebook', label: 'Facebook' },
+  { id: 'youtube', label: 'YouTube' },
+  { id: 'tiktok', label: 'TikTok' },
+  { id: 'whatsapp', label: 'WhatsApp' },
+  { id: 'telegram', label: 'Telegram' },
+  { id: 'discord', label: 'Discord' },
+  { id: 'twitch', label: 'Twitch' },
+  { id: 'pinterest', label: 'Pinterest' },
+  { id: 'snapchat', label: 'Snapchat' },
+  { id: 'reddit', label: 'Reddit' },
+  { id: 'medium', label: 'Medium' },
+  { id: 'behance', label: 'Behance' },
+  { id: 'dribbble', label: 'Dribbble' },
+  { id: 'figma', label: 'Figma' },
+  { id: 'spotify', label: 'Spotify' },
+  { id: 'soundcloud', label: 'SoundCloud' },
+  { id: 'patreon', label: 'Patreon' },
+  { id: 'substack', label: 'Substack' },
+  { id: 'mastodon', label: 'Mastodon' },
+  { id: 'bluesky', label: 'Bluesky' },
+  { id: 'threads', label: 'Threads' },
+  { id: 'vk', label: 'VK' },
+  { id: 'weibo', label: 'Weibo' },
+  { id: 'line', label: 'LINE' },
+  { id: 'tumblr', label: 'Tumblr' },
+  { id: 'flickr', label: 'Flickr' },
+  { id: 'quora', label: 'Quora' },
+  { id: 'stackoverflow', label: 'Stack Overflow' },
+  { id: 'gitlab', label: 'GitLab' },
+  { id: 'bitbucket', label: 'Bitbucket' },
+  { id: 'devto', label: 'Dev.to' },
+  { id: 'hashnode', label: 'Hashnode' },
+  { id: 'producthunt', label: 'Product Hunt' },
+  { id: 'slack', label: 'Slack' }
+]
