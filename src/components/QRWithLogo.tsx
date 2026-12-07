@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useCallback, useEffect, useImperativeHandle, useRef, forwardRef } from 'react'
+import React, { useEffect, useImperativeHandle, useRef, forwardRef } from 'react'
 import QRCode from 'qrcode'
 
 type QRWithLogoProps = {
@@ -8,130 +8,107 @@ type QRWithLogoProps = {
   logoSrc: string | null
   size?: number
   className?: string
+  onErrorChange?: (hasError: boolean) => void
 }
 
 export type QRWithLogoRef = {
   downloadAsPng: (filename?: string) => void
 }
 
-const drawRoundedRect = (
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  r: number
-) => {
-  ctx.beginPath()
-  ctx.moveTo(x + r, y)
-  ctx.lineTo(x + w - r, y)
-  ctx.quadraticCurveTo(x + w, y, x + w, y + r)
-  ctx.lineTo(x + w, y + h - r)
-  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h)
-  ctx.lineTo(x + r, y + h)
-  ctx.quadraticCurveTo(x, y + h, x, y + h - r)
-  ctx.lineTo(x, y + r)
-  ctx.quadraticCurveTo(x, y, x + r, y)
-  ctx.closePath()
+const loadImage = (src: string) =>
+  new Promise<HTMLImageElement>((resolve, reject) => {
+    const image = new Image()
+    image.onload = () => resolve(image)
+    image.onerror = reject
+    image.src = src
+  })
+
+const drawLogo = (canvas: HTMLCanvasElement, logo: HTMLImageElement) => {
+  const context = canvas.getContext('2d')
+  if (!context) return
+
+  const boxSize = canvas.width * 0.24
+  const innerSize = boxSize * 0.84
+  const scale = Math.min(innerSize / logo.width, innerSize / logo.height)
+  const width = logo.width * scale
+  const height = logo.height * scale
+  const center = canvas.width / 2
+
+  context.fillStyle = '#ffffff'
+  context.beginPath()
+  context.roundRect(center - boxSize / 2, center - boxSize / 2, boxSize, boxSize, boxSize * 0.15)
+  context.fill()
+  context.drawImage(logo, center - width / 2, center - height / 2, width, height)
+}
+
+const renderQr = async (value: string, logoSrc: string | null, size: number) => {
+  const canvas = document.createElement('canvas')
+  // Tek parça UTF-8: karışık modlu kodlamayı bazı okuyucular çözemiyor
+  const data = new Uint8ClampedArray(new TextEncoder().encode(value))
+  await QRCode.toCanvas(canvas, [{ data, mode: 'byte' }], {
+    width: size,
+    margin: 2,
+    color: { dark: '#0f172a', light: '#ffffff' },
+    // Logo kodun bir kısmını örttüğü için daha yüksek hata düzeltme gerekir
+    errorCorrectionLevel: logoSrc ? 'Q' : 'M'
+  })
+  if (!logoSrc) return canvas
+
+  try {
+    drawLogo(canvas, await loadImage(logoSrc))
+  } catch {
+    // Logo yüklenemezse QR logosuz gösterilir
+  }
+  return canvas
 }
 
 const QRWithLogo = forwardRef<QRWithLogoRef, QRWithLogoProps>(
-  ({ value, logoSrc, size = 200, className = '' }, ref) => {
+  ({ value, logoSrc, size = 1024, className = '', onErrorChange }, ref) => {
     const canvasRef = useRef<HTMLCanvasElement>(null)
 
-    const draw = useCallback(async () => {
-      const canvas = canvasRef.current
-      if (!canvas || !value) return
-
-      const ctx = canvas.getContext('2d')
-      if (!ctx) return
-
-      const dpr = 2
-      const pixelSize = size * dpr
-      canvas.width = pixelSize
-      canvas.height = pixelSize
-      canvas.style.width = `${size}px`
-      canvas.style.height = `${size}px`
-
-      try {
-        await QRCode.toCanvas(canvas, value, {
-          width: pixelSize,
-          margin: 1,
-          color: { dark: '#0f172a', light: '#ffffff' },
-          errorCorrectionLevel: 'H'
-        })
-      } catch {
-        return
-      }
-
-      if (!logoSrc) return
-
-      try {
-        const logoSize = pixelSize * 0.2
-        const padding = pixelSize * 0.04
-        const boxSize = logoSize + padding * 2
-        const x = (pixelSize - boxSize) / 2
-        const y = (pixelSize - boxSize) / 2
-        const radius = pixelSize * 0.04
-
-        ctx.save()
-        drawRoundedRect(ctx, x, y, boxSize, boxSize, radius)
-        ctx.fillStyle = '#ffffff'
-        ctx.fill()
-        ctx.restore()
-
-        const img = new Image()
-        img.crossOrigin = 'anonymous'
-        img.src = logoSrc
-        await new Promise<void>((resolve, reject) => {
-          img.onload = () => resolve()
-          img.onerror = () => reject()
-        })
-
-        const logoPadding = padding * 1.2
-        const logoDrawSize = boxSize - logoPadding * 2
-        ctx.drawImage(
-          img,
-          x + logoPadding,
-          y + logoPadding,
-          logoDrawSize,
-          logoDrawSize
-        )
-      } catch {
-        // Logo failed to load; QR without logo is already drawn
-      }
-    }, [value, logoSrc, size])
-
     useEffect(() => {
+      // Hızlı yazarken eski bir çizim yenisinin üzerine yazmasın
+      let isStale = false
+
+      const draw = async () => {
+        try {
+          const source = await renderQr(value, logoSrc, size)
+          const canvas = canvasRef.current
+          if (isStale || !canvas) return
+
+          canvas.width = source.width
+          canvas.height = source.height
+          canvas.getContext('2d')?.drawImage(source, 0, 0)
+          onErrorChange?.(false)
+        } catch {
+          if (!isStale) onErrorChange?.(true)
+        }
+      }
+
       draw()
-    }, [draw])
 
-    const downloadAsPng = useCallback(
-      (filename = 'qrcard-qr.png') => {
-        const canvas = canvasRef.current
-        if (!canvas || !value) return
-        const dataUrl = canvas.toDataURL('image/png')
-        const anchor = document.createElement('a')
-        anchor.href = dataUrl
-        anchor.download = filename
-        anchor.click()
-      },
-      [value]
+      return () => {
+        isStale = true
+      }
+    }, [value, logoSrc, size, onErrorChange])
+
+    useImperativeHandle(
+      ref,
+      () => ({
+        downloadAsPng: (filename = 'qrcard-qr.png') => {
+          const canvas = canvasRef.current
+          if (!canvas) return
+
+          const anchor = document.createElement('a')
+          anchor.href = canvas.toDataURL('image/png')
+          anchor.download = filename
+          anchor.click()
+        }
+      }),
+      []
     )
 
-    useImperativeHandle(ref, () => ({
-      downloadAsPng
-    }), [downloadAsPng])
-
-    if (!value) return null
-
-    return (
-      <canvas
-        ref={canvasRef}
-        className={className}
-        aria-label="QR code with logo"
-      />
-    )
+    return <canvas ref={canvasRef} className={className} role="img" aria-label="vCard QR kodu" />
   }
 )
 
